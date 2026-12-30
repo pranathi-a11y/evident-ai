@@ -1,0 +1,5 @@
+[
+  {"name":"North • Field report.txt","text":"The North campus installed 48 solar panels in March 2025. North campus generated 18,400 kWh during the first quarter. A faulty inverter caused the North outage. The North maintenance team replaced the inverter on 12 April."},
+  {"name":"South • Field report.txt","text":"The South campus installed 72 solar panels in January 2025. South campus generated 23,600 kWh during the first quarter. The South battery stores 90 kWh. The South site manager is Asha Rao."},
+  {"name":"Audit notes.txt","text":"The independent auditor was Greenline Labs. The audit excluded weekend readings because of incomplete sensor logs. Both campuses use a 15-minute sampling interval."}
+]
