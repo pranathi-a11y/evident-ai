@@ -7,11 +7,12 @@ from reader import extract
 STOP = set("""a an the in at from to of and or is are was were be by with do did does
 what which who when why how where much many that for on during tell me about according
 compare both each between across these their have has had can you please give show
-documents sources data report reports it there per""".split())
+documents sources data report reports it there per using used use s available""".split())
 ALIASES = dict(produced="generate", generated="generate", production="generate",
                output="generate", generation="generate", installed="install",
                caused="cause", stores="store", storage="store", excluded="exclude",
-               campuses="campus", panels="panel", readings="reading")
+               campuses="campus", panels="panel", readings="reading", produces="generate", generates="generate",
+               located="location", started="start", batteries="battery", manages="manager")
 
 
 def terms(text):
@@ -52,6 +53,8 @@ def retrieve(question, docs):
     covered = set().union(*(terms(row["quote"]) for row in selected))
     if any(freq[t] == 0 for t in query) or not query <= covered:
         return []
+    if not re.search(r"\b(compare|both|and|versus|vs)\b", question.lower()):
+        selected = [r for r in selected if query <= terms(r["quote"])]
     return selected
 
 
@@ -63,8 +66,9 @@ def answer(question, docs):
         # Preserve qualifiers, units and negation by citing the full sentence.
         lines.append(f'{row["quote"]} [{i}]')
     if len(rows) == 2 and "compare" in question.lower():
-        values = [re.findall(r"\b([0-9]+(?:,[0-9]{3})*) (kWh|panels)\b", r["highlight"]) for r in rows]
-        if all(len(v) == 1 for v in values) and values[0][0][1] == values[1][0][1]:
+        values = [re.findall(r"(?<![\w.,+\-])([0-9]+(?:,[0-9]{3})*) (kWh|panels)\b", r["quote"]) for r in rows]
+        supported = all(len(v) == 1 and v[0][0] in r["highlight"] for v, r in zip(values, rows))
+        if supported and values[0][0][1] == values[1][0][1]:
             a, b = [int(v[0][0].replace(",", "")) for v in values]
             lines.append(f"Absolute difference: {abs(a-b):,} {values[0][0][1]} [1][2].")
     return {"answer": " ".join(lines) or "The provided sources do not contain enough evidence to answer this question.",
