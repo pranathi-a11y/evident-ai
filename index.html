@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evident · Research desk</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;background:#f7f7f1;color:#193a33;font:16px/1.6 system-ui;padding:0 5% 5%}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #ced5ca}b{font: bold 26px Georgia;letter-spacing:-1px}
+small,label{font:12px monospace;letter-spacing:1px;text-transform:uppercase}
+h1{font:normal clamp(38px,6vw,74px)/1.1 Georgia;letter-spacing:-2px;margin:48px 0 30px}
+em{color:#377967}main{display:grid;grid-template-columns:28% 1fr;gap:32px}
+aside,section{min-width:0}aside{font-size:14px}article,form{border:1px solid #c6d2ca;padding:22px;border-radius:18px;background:white}
+button,label{cursor:pointer;border:1px solid #c6d2ca;color:inherit;background:transparent;border-radius:24px;padding:10px 16px;font:14px system-ui;text-transform:none;letter-spacing:0;display:inline-block}
+button:hover,label:hover,mark{background:#ddf594}button:disabled{opacity:.6}
+#ask{background:#164e42;color:white;padding:13px 24px}textarea{width:100%;font:20px/1.5 Georgia;resize:vertical;border:none;color:inherit}
+#files p,details{border-bottom:1px solid #d5ded6;padding:12px 0;overflow-wrap:anywhere}
+#tips button{margin:10px 5px 0 0;text-align:left}#result{margin-top:24px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;font-size:14px}#copy{margin-top:18px}
+#status{font-size:14px}#answer{font:22px/1.6 Georgia;white-space:pre-line}
+input{max-width:100%}input::file-selector-button{display:none}
+@media(max-width:720px){main{display:block}aside{margin-bottom:22px}h1{margin:24px 0}#files p{margin:0;padding:4px}form,article{padding:16px}}
+</style>
+<header><b>◩ evident</b><small>01 / Research desk</small></header>
+<h1>Ask your <em>sources.</em></h1>
+<main><aside><nav><small id="count">Sources</small><button id="demo">Use demo</button></nav>
+<div id="files"></div>
+<label for="upload" tabindex="0">＋ Replace sources</label>
+<input id="upload" type="file" accept=".txt,.md,.pdf" multiple hidden>
+<p>Up to 8 PDF, TXT or MD files · 3 MB total. Text-based PDFs only.</p>
+<p>Files go to the server for each query. Use non-sensitive documents.</p></aside>
+<section><form><textarea aria-label="Research question" required maxlength="300" rows="3" placeholder="What would you like to find out?"></textarea>
+<nav><small>DistilBERT · English</small><button id="ask">Ask question ↗</button></nav></form>
+<div id="tips"></div><p id="status" role="status"></p>
+<article hidden id="result"><small>Findings</small><p id="answer"></p><div id="refs"></div><button id="copy">Copy with sources</button></article>
+</section></main>
+<script>
+const el=id=>document.getElementById(id), q=document.querySelector('textarea')
+let docs=[], revision=0
+function add(parent,tag,text){
+ const node=document.createElement(tag)
+ node.textContent=text
+ parent.append(node)
+ return node
+}
+function reset(list){
+ revision++
+ docs=list
+ el('result').hidden=true
+ el('files').replaceChildren()
+ el('tips').replaceChildren()
+ el('status').textContent=q.value=''
+ el('count').textContent='Sources / '+docs.length
+ docs.forEach(d=>add(el('files'),'p',d.name))
+}
+async function demo(){
+ try{
+  reset(await (await fetch('/samples/demo.json')).json())
+  for(const question of ['Compare North and South first quarter output','Who was the independent auditor?','What was the project budget?']){
+   add(el('tips'),'button',question).onclick=()=>{q.value=question;q.form.requestSubmit()}
+  }
+ }catch{el('status').textContent='Could not load demo. Select your own files.'}
+}
+el('demo').onclick=demo
+document.querySelector('label').onkeydown=e=>{if(e.key==='Enter')el('upload').click()}
+el('upload').onchange=async e=>{
+ const selected=Array.from(e.target.files)
+ if(!selected.length)return
+ reset([])
+ try{
+  if(selected.length>8||selected.reduce((n,f)=>n+f.size,0)>2950000)throw Error('Select up to 8 files under 2.95 MB total.')
+  const list=[]
+  for(const f of selected){
+   if(/\.pdf$/i.test(f.name)){
+    const data=new Uint8Array(await f.arrayBuffer())
+    let raw=''
+    for(let i=0;i<data.length;i+=8192)raw+=String.fromCharCode(...data.slice(i,i+8192))
+    list.push({name:f.name,pdf:btoa(raw)})
+   }else list.push({name:f.name,text:await f.text()})
+  }
+  reset(list)
+ }catch(err){el('status').textContent=err.message}
+ e.target.value=''
+}
+q.form.onsubmit=async e=>{
+ e.preventDefault()
+ const id=++revision
+ el('result').hidden=true
+ el('status').textContent='Reading passages… First use may take a minute.'
+ el('ask').disabled=true
+ try{
+  const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q.value,docs})})
+  if(!response.headers.get('content-type')?.includes('json'))throw Error('Server unavailable. Retry or use the local version.')
+  const data=await response.json()
+  if(id!==revision)return
+  if(!response.ok)throw Error(data.error)
+  el('answer').textContent=data.answer
+  el('refs').replaceChildren()
+  let copy=data.answer
+  data.citations.forEach(({source,page,sentence,quote,highlight},i)=>{
+   const title='['+(i+1)+'] '+source+' · p. '+page+' · sentence '+sentence
+   const box=add(el('refs'),'details','')
+   box.open=true
+   add(box,'summary',title)
+   const pos=quote.indexOf(highlight)
+   box.append(quote.slice(0,pos))
+   add(box,'mark',highlight)
+   box.append(quote.slice(pos+highlight.length))
+   copy+='\n'+title+' — '+quote
+  })
+  el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(copy);el('status').textContent='Copied.'}catch{el('status').textContent='Select the text to copy manually.'}}
+  el('status').textContent=data.citations.length+' cited passages'
+  el('result').hidden=false
+ }catch(err){if(id===revision)el('status').textContent=err.message}
+ finally{el('ask').disabled=false}
+}
+demo()
+</script></html>
