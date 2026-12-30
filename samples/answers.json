@@ -1,0 +1,123 @@
+[
+  {
+    "question": "How many solar panels did North campus install?",
+    "answer": "The North campus installed 48 solar panels in March 2025. [1]",
+    "citations": [
+      {
+        "source": "North • Field report.txt",
+        "page": 1,
+        "sentence": 1,
+        "quote": "The North campus installed 48 solar panels in March 2025.",
+        "highlight": "48"
+      }
+    ]
+  },
+  {
+    "question": "Compare North and South first quarter output",
+    "answer": "North campus generated 18,400 kWh during the first quarter. [1] South campus generated 23,600 kWh during the first quarter. [2] Absolute difference: 5,200 kWh [1][2].",
+    "citations": [
+      {
+        "source": "North • Field report.txt",
+        "page": 1,
+        "sentence": 2,
+        "quote": "North campus generated 18,400 kWh during the first quarter.",
+        "highlight": "North campus generated 18,400 kWh"
+      },
+      {
+        "source": "South • Field report.txt",
+        "page": 1,
+        "sentence": 2,
+        "quote": "South campus generated 23,600 kWh during the first quarter.",
+        "highlight": "23,600 kWh"
+      }
+    ]
+  },
+  {
+    "question": "What caused the North outage?",
+    "answer": "A faulty inverter caused the North outage. [1]",
+    "citations": [
+      {
+        "source": "North • Field report.txt",
+        "page": 1,
+        "sentence": 3,
+        "quote": "A faulty inverter caused the North outage.",
+        "highlight": "faulty inverter"
+      }
+    ]
+  },
+  {
+    "question": "Who is the South site manager?",
+    "answer": "The South site manager is Asha Rao. [1]",
+    "citations": [
+      {
+        "source": "South • Field report.txt",
+        "page": 1,
+        "sentence": 4,
+        "quote": "The South site manager is Asha Rao.",
+        "highlight": "Asha Rao"
+      }
+    ]
+  },
+  {
+    "question": "Who was the independent auditor?",
+    "answer": "The independent auditor was Greenline Labs. [1]",
+    "citations": [
+      {
+        "source": "Audit notes.txt",
+        "page": 1,
+        "sentence": 1,
+        "quote": "The independent auditor was Greenline Labs.",
+        "highlight": "Greenline Labs"
+      }
+    ]
+  },
+  {
+    "question": "What is the sampling interval?",
+    "answer": "Both campuses use a 15-minute sampling interval. [1]",
+    "citations": [
+      {
+        "source": "Audit notes.txt",
+        "page": 1,
+        "sentence": 3,
+        "quote": "Both campuses use a 15-minute sampling interval.",
+        "highlight": "15-minute"
+      }
+    ]
+  },
+  {
+    "question": "Why did the audit exclude weekend readings?",
+    "answer": "The audit excluded weekend readings because of incomplete sensor logs. [1]",
+    "citations": [
+      {
+        "source": "Audit notes.txt",
+        "page": 1,
+        "sentence": 2,
+        "quote": "The audit excluded weekend readings because of incomplete sensor logs.",
+        "highlight": "incomplete sensor logs"
+      }
+    ]
+  },
+  {
+    "question": "When did South campus install solar panels?",
+    "answer": "The South campus installed 72 solar panels in January 2025. [1]",
+    "citations": [
+      {
+        "source": "South • Field report.txt",
+        "page": 1,
+        "sentence": 1,
+        "quote": "The South campus installed 72 solar panels in January 2025.",
+        "highlight": "January 2025"
+      }
+    ]
+  },
+  {
+    "question": "What was the project budget?",
+    "answer": "The provided sources do not contain enough evidence to answer this question.",
+    "citations": []
+  },
+  {
+    "question": "What is the North campus battery capacity?",
+    "answer": "The provided sources do not contain enough evidence to answer this question.",
+    "citations": []
+  }
+]
